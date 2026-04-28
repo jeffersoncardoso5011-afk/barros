@@ -10,6 +10,7 @@ import {
   ScrollView,
   Alert,
   ActivityIndicator,
+  Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -62,10 +63,12 @@ export default function AuthScreen() {
       >
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <View style={styles.header}>
-            <View style={styles.logoCircle}>
-              <Ionicons name="storefront" size={40} color={colors.surface} />
-            </View>
-            <Text style={styles.title}>Mercado Fresco</Text>
+            <Image
+              source={{ uri: 'https://customer-assets.emergentagent.com/job_shop-order-manager-2/artifacts/kn8m7bmv_photo_2024-07-22_15-50-07.jpg' }}
+              style={styles.logoImg}
+              resizeMode="contain"
+            />
+            <Text style={styles.title}>BARROS SACOLÃO E MERCADO</Text>
             <Text style={styles.subtitle}>Seu mercado do bairro, na palma da mão</Text>
           </View>
 
@@ -163,6 +166,11 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   scroll: { flexGrow: 1, padding: spacing.lg, paddingBottom: spacing.xxl },
   header: { alignItems: 'center', marginTop: spacing.xl, marginBottom: spacing.xl },
+  logoImg: {
+    width: 140,
+    height: 140,
+    marginBottom: spacing.md,
+  },
   logoCircle: {
     width: 80,
     height: 80,
@@ -172,7 +180,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: spacing.md,
   },
-  title: { fontSize: fontSizes.h1, fontWeight: '700', color: colors.textPrimary },
+  title: { fontSize: fontSizes.h2, fontWeight: '800', color: colors.primary, textAlign: 'center', letterSpacing: 0.5 },
   subtitle: {
     fontSize: fontSizes.body,
     color: colors.textSecondary,

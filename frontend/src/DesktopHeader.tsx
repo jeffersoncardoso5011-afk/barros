@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Platform, Image } from 'react-native';
 import { useRouter, usePathname } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useApp } from './store';
@@ -26,10 +26,12 @@ export default function DesktopHeader() {
     <View style={styles.header} testID="desktop-header">
       <View style={styles.inner}>
         <TouchableOpacity style={styles.brand} onPress={() => router.push('/(tabs)')} testID="header-brand">
-          <View style={styles.logoBox}>
-            <Ionicons name="storefront" size={22} color={colors.surface} />
-          </View>
-          <Text style={styles.brandText}>Mercado Fresco</Text>
+          <Image
+            source={{ uri: 'https://customer-assets.emergentagent.com/job_shop-order-manager-2/artifacts/kn8m7bmv_photo_2024-07-22_15-50-07.jpg' }}
+            style={styles.logoImg}
+            resizeMode="contain"
+          />
+          <Text style={styles.brandText}>BARROS SACOLÃO E MERCADO</Text>
         </TouchableOpacity>
         <View style={styles.nav}>
           {ITEMS.map((it) => {
@@ -86,12 +88,13 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     gap: spacing.xl,
   },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexShrink: 0 },
+  logoImg: { width: 44, height: 44 },
   logoBox: {
     width: 36, height: 36, borderRadius: 18, backgroundColor: colors.primary,
     alignItems: 'center', justifyContent: 'center',
   },
-  brandText: { fontSize: fontSizes.h3, fontWeight: '700', color: colors.textPrimary },
+  brandText: { fontSize: fontSizes.body, fontWeight: '800', color: colors.primary, letterSpacing: 0.3 },
   nav: { flexDirection: 'row', gap: spacing.lg, flex: 1, justifyContent: 'center' },
   navItem: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: 10 },
   navIconWrap: { position: 'relative' },

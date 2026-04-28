@@ -79,10 +79,15 @@ export default function AdminScreen() {
           {/* Sidebar */}
           <View style={styles.sidebar}>
             <View style={styles.sidebarBrand}>
-              <View style={styles.sidebarLogo}>
-                <Ionicons name="shield-checkmark" size={22} color={colors.surface} />
+              <Image
+                source={{ uri: 'https://customer-assets.emergentagent.com/job_shop-order-manager-2/artifacts/kn8m7bmv_photo_2024-07-22_15-50-07.jpg' }}
+                style={{ width: 48, height: 48 }}
+                resizeMode="contain"
+              />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.sidebarTitle}>BARROS</Text>
+                <Text style={styles.sidebarSub}>Admin</Text>
               </View>
-              <Text style={styles.sidebarTitle}>Admin</Text>
             </View>
             {TABS.map((t: any) => (
               <TouchableOpacity
@@ -526,7 +531,8 @@ const styles = StyleSheet.create({
   },
   sidebarBrand: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.md, paddingBottom: spacing.lg },
   sidebarLogo: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  sidebarTitle: { fontSize: fontSizes.h3, fontWeight: '700', color: colors.textPrimary },
+  sidebarTitle: { fontSize: fontSizes.h3, fontWeight: '800', color: colors.primary, letterSpacing: 0.5 },
+  sidebarSub: { fontSize: fontSizes.small, color: colors.textSecondary, fontWeight: '600' },
   sideItem: {
     flexDirection: 'row',
     alignItems: 'center',
