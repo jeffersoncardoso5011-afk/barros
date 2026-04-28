@@ -40,9 +40,7 @@ export default function CheckoutScreen() {
         payment_method: payment,
       });
       clearCart();
-      Alert.alert('Pedido confirmado!', 'Acompanhe o status na aba Pedidos.', [
-        { text: 'OK', onPress: () => router.replace(`/order/${order.id}`) },
-      ]);
+      router.replace(`/order/${order.id}`);
     } catch (e: any) {
       Alert.alert('Erro', e.message || 'Falha ao criar pedido');
     } finally {
