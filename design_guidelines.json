@@ -1,0 +1,161 @@
+{
+  "theme": "Light",
+  "archetype": "1 (Organic & Earthy)",
+  "colors": {
+    "primary": "#206A5D",
+    "secondary": "#F1B04C",
+    "background": "#F8F9FA",
+    "surface": "#FFFFFF",
+    "text": {
+      "primary": "#1A1A1A",
+      "secondary": "#6B7280",
+      "inverse": "#FFFFFF"
+    },
+    "semantic": {
+      "success": "#2A9D8F",
+      "error": "#E63946",
+      "warning": "#E9C46A"
+    },
+    "borders": "#E5E7EB"
+  },
+  "typography": {
+    "fonts": {
+      "heading": "Outfit, sans-serif",
+      "body": "Work Sans, sans-serif"
+    },
+    "sizes": {
+      "h1": "32px",
+      "h2": "24px",
+      "h3": "20px",
+      "body": "16px",
+      "small": "14px",
+      "micro": "12px"
+    },
+    "weights": {
+      "regular": "400",
+      "medium": "500",
+      "bold": "700"
+    }
+  },
+  "spacing": {
+    "grid": "8px base",
+    "xs": "4px",
+    "sm": "8px",
+    "md": "16px",
+    "lg": "24px",
+    "xl": "32px",
+    "xxl": "48px"
+  },
+  "components": {
+    "product_card": {
+      "background": "#FFFFFF",
+      "border_radius": "12px",
+      "shadow": "0px 4px 12px rgba(0, 0, 0, 0.05)",
+      "layout": "Vertical stacking. Image on top (aspect ratio 1:1), followed by product name (2 lines max), price (bold, secondary color or primary green), and a circular floating action button at the bottom right for 'Add to Cart'."
+    },
+    "buttons": {
+      "primary": {
+        "background": "#206A5D",
+        "text_color": "#FFFFFF",
+        "border_radius": "8px",
+        "padding": "16px",
+        "typography": "Medium, 16px",
+        "testID_pattern": "btn-primary-{action}"
+      },
+      "secondary": {
+        "background": "transparent",
+        "text_color": "#206A5D",
+        "border": "2px solid #206A5D",
+        "border_radius": "8px",
+        "padding": "16px",
+        "testID_pattern": "btn-secondary-{action}"
+      }
+    },
+    "category_chips": {
+      "background_active": "#206A5D",
+      "text_active": "#FFFFFF",
+      "background_inactive": "#F3F4F6",
+      "text_inactive": "#6B7280",
+      "border_radius": "20px",
+      "padding": "8px 16px"
+    },
+    "status_timeline": {
+      "node_active": "#2A9D8F",
+      "node_inactive": "#E5E7EB",
+      "line_active": "#2A9D8F",
+      "line_inactive": "#E5E7EB",
+      "description": "Vertical line connecting dots representing statuses: Recebido, Em preparação, Concluído"
+    },
+    "inputs": {
+      "background": "#F9FAFB",
+      "border": "1px solid #D1D5DB",
+      "border_radius": "8px",
+      "padding": "16px",
+      "focus_border": "#206A5D"
+    }
+  },
+  "layout_patterns": {
+    "navigation": {
+      "type": "Bottom Tab Navigation",
+      "tabs": ["Início", "Categorias", "Carrinho", "Pedidos", "Perfil"],
+      "active_tint": "#206A5D",
+      "inactive_tint": "#9CA3AF"
+    },
+    "home_screen": {
+      "header": "Search bar with brand logo. Sticky.",
+      "sections": [
+        "Horizontal Promo Banner Carousel",
+        "Horizontal Category Chips",
+        "Vertical Grid (2 columns) for Featured Products"
+      ]
+    },
+    "admin_dashboard": {
+      "entry": "Admin login / toggle button inside the Perfil screen.",
+      "navigation": "Top Tab Navigation or Horizontal Scrollable Pills for 'Produtos', 'Categorias', 'Pedidos', 'Estoque', 'Clientes'.",
+      "layout": "List-heavy. Use simple rows with right-side action icons (Edit/Delete). Top metrics summary cards."
+    },
+    "checkout": {
+      "layout": "Vertical form. Section 1: Toggle button for Delivery vs Pickup. Section 2: Address entry (if delivery). Section 3: Payment method selector (Pix, Cartão, Retirada). Section 4: Total summary."
+    }
+  },
+  "media": {
+    "image_urls": [
+      {
+        "category": "hero_banner",
+        "description": "Promo banner showing fresh market produce",
+        "url": "https://images.unsplash.com/photo-1553799262-a37c45961038?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2MzR8MHwxfHNlYXJjaHwxfHxmcmVzaCUyMGZydWl0cyUyMHZlZ2V0YWJsZXMlMjBtYXJrZXR8ZW58MHx8fHwxNzc3MzQ5NDM3fDA&ixlib=rb-4.1.0&q=85"
+      },
+      {
+        "category": "hero_banner",
+        "description": "Supermarket aisle banner for general groceries",
+        "url": "https://images.unsplash.com/photo-1670684684445-a4504dca0bbc?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1OTV8MHwxfHNlYXJjaHwyfHxzdXBlcm1hcmtldCUyMGFpc2xlfGVufDB8fHx8MTc3NzM0OTQzN3ww&ixlib=rb-4.1.0&q=85"
+      },
+      {
+        "category": "product_placeholder_vegetables",
+        "description": "Placeholder for Hortifruti items",
+        "url": "https://images.unsplash.com/photo-1768734837679-9b3180433384?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2MzR8MHwxfHNlYXJjaHw0fHxmcmVzaCUyMGZydWl0cyUyMHZlZ2V0YWJsZXMlMjBtYXJrZXR8ZW58MHx8fHwxNzc3MzQ5NDM3fDA&ixlib=rb-4.1.0&q=85"
+      },
+      {
+        "category": "product_placeholder_bakery",
+        "description": "Placeholder for Padaria items",
+        "url": "https://images.unsplash.com/photo-1768672522683-7962c0028c03?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1ODR8MHwxfHNlYXJjaHwyfHxmcmVzaCUyMGJha2VkJTIwYnJlYWQlMjBiYWtlcnl8ZW58MHx8fHwxNzc3MzQ5NDM3fDA&ixlib=rb-4.1.0&q=85"
+      }
+    ]
+  },
+  "instructions_to_main_agent": [
+    "This is a React Native (Expo) app, so apply styles using StyleSheet or Nativewind if configured, ensuring React Native compatible layout (Flexbox).",
+    "Install Google Fonts in Expo: npx expo install @expo-google-fonts/outfit @expo-google-fonts/work-sans expo-font",
+    "Use Phosphor Icons (phosphor-react-native) for a cohesive, friendly icon set.",
+    "Ensure the app uses React Navigation (Bottom Tabs for main, Stack for internal screens like product details and checkout).",
+    "The admin dashboard should be integrated into the app, accessible via a toggle or a specific login in the Profile screen.",
+    "Implement the 'Add to Cart' functionality using React Context or Zustand to manage global state.",
+    "Checkout needs options for: Delivery/Pickup toggle and Payment Method selection.",
+    "Order Tracking needs a vertical visual timeline connecting dots for 'Recebido', 'Em preparação', 'Concluído'.",
+    "Add 'testID' attributes to ALL interactive and informational elements for testing (e.g., testID='btn-add-cart'). Since this is React Native, use 'testID' instead of 'data-testid'."
+  ],
+  "accessibility_and_motion": {
+    "animations": "Subtle scale-up (bounce) when pressing buttons (use TouchableOpacity or Pressable). Smooth slide-in for modals (like cart summary).",
+    "contrast": "Ensure white text over the #206A5D primary background meets 4.5:1 ratio.",
+    "touch_targets": "Minimum 48x48 points for all tappable icons and buttons."
+  }
+}
