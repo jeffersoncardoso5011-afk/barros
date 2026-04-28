@@ -4,6 +4,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { api } from '../../src/api';
+import { useResponsive } from '../../src/responsive';
+import DesktopHeader from '../../src/DesktopHeader';
 import { colors, spacing, radius, fontSizes } from '../../src/theme';
 
 const iconMap: Record<string, any> = {
@@ -17,6 +19,8 @@ const iconMap: Record<string, any> = {
 
 export default function CategoriesScreen() {
   const router = useRouter();
+  const { desktop, gridCols } = useResponsive();
+  const cols = desktop ? 4 : 2;
   const [cats, setCats] = useState<any[]>([]);
 
   useEffect(() => {
@@ -24,31 +28,35 @@ export default function CategoriesScreen() {
   }, []);
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']} testID="categories-screen">
-      <View style={styles.header}>
-        <Text style={styles.title}>Categorias</Text>
-        <Text style={styles.sub}>Navegue pelos departamentos</Text>
+    <SafeAreaView style={styles.container} edges={desktop ? [] : ['top']} testID="categories-screen">
+      {desktop && <DesktopHeader />}
+      <View style={{ maxWidth: 1280, width: '100%', alignSelf: 'center', flex: 1 }}>
+        <View style={styles.header}>
+          <Text style={styles.title}>Categorias</Text>
+          <Text style={styles.sub}>Navegue pelos departamentos</Text>
+        </View>
+        <FlatList
+          key={`cc-${cols}`}
+          data={cats}
+          keyExtractor={(it) => it.id}
+          numColumns={cols}
+          contentContainerStyle={{ padding: spacing.lg, gap: spacing.md }}
+          columnWrapperStyle={cols > 1 ? { gap: spacing.md } : undefined}
+          renderItem={({ item }) => (
+            <TouchableOpacity
+              testID={`category-card-${item.id}`}
+              style={styles.card}
+              onPress={() => router.push('/(tabs)')}
+              activeOpacity={0.85}
+            >
+              <View style={styles.iconWrap}>
+                <Ionicons name={iconMap[item.icon] || 'pricetag'} size={32} color={colors.primary} />
+              </View>
+              <Text style={styles.name}>{item.name}</Text>
+            </TouchableOpacity>
+          )}
+        />
       </View>
-      <FlatList
-        data={cats}
-        keyExtractor={(it) => it.id}
-        numColumns={2}
-        contentContainerStyle={{ padding: spacing.lg, gap: spacing.md }}
-        columnWrapperStyle={{ gap: spacing.md }}
-        renderItem={({ item }) => (
-          <TouchableOpacity
-            testID={`category-card-${item.id}`}
-            style={styles.card}
-            onPress={() => router.push({ pathname: '/(tabs)', params: { cat: item.id } })}
-            activeOpacity={0.85}
-          >
-            <View style={styles.iconWrap}>
-              <Ionicons name={iconMap[item.icon] || 'pricetag'} size={32} color={colors.primary} />
-            </View>
-            <Text style={styles.name}>{item.name}</Text>
-          </TouchableOpacity>
-        )}
-      />
     </SafeAreaView>
   );
 }

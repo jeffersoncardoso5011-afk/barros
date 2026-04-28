@@ -5,6 +5,8 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../../src/api';
 import { useApp } from '../../src/store';
+import { useResponsive } from '../../src/responsive';
+import DesktopHeader from '../../src/DesktopHeader';
 import { colors, spacing, radius, fontSizes, formatBRL } from '../../src/theme';
 
 const STATUS_LABEL: Record<string, string> = {
@@ -23,6 +25,7 @@ const STATUS_COLOR: Record<string, string> = {
 export default function OrdersScreen() {
   const { user } = useApp();
   const router = useRouter();
+  const { desktop } = useResponsive();
   const [orders, setOrders] = useState<any[]>([]);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -49,7 +52,9 @@ export default function OrdersScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']} testID="orders-screen">
+    <SafeAreaView style={styles.container} edges={desktop ? [] : ['top']} testID="orders-screen">
+      {desktop && <DesktopHeader />}
+      <View style={{ maxWidth: 1000, width: '100%', alignSelf: 'center', flex: 1 }}>
       <View style={styles.header}>
         <Text style={styles.title}>Meus Pedidos</Text>
       </View>
@@ -91,6 +96,7 @@ export default function OrdersScreen() {
           </TouchableOpacity>
         )}
       />
+      </View>
     </SafeAreaView>
   );
 }

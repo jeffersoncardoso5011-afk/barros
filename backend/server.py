@@ -315,11 +315,16 @@ async def admin_stats():
 
 # ============== Seed ==============
 @api_router.post("/seed")
-async def seed():
-    # Only seed if empty
+async def seed(force: bool = False):
     cat_count = await db.categories.count_documents({})
-    if cat_count > 0:
-        return {"success": True, "message": "Já existem dados"}
+    prod_count = await db.products.count_documents({})
+    if cat_count > 0 and prod_count >= 40 and not force:
+        return {"success": True, "message": "Já existem dados suficientes"}
+
+    if force:
+        await db.categories.delete_many({})
+        await db.products.delete_many({})
+        await db.banners.delete_many({})
 
     categories_data = [
         {"name": "Hortifruti", "icon": "nutrition"},
@@ -330,26 +335,74 @@ async def seed():
         {"name": "Limpeza", "icon": "sparkles"},
     ]
     cat_ids = {}
+    existing_cats = await db.categories.find({}, {"_id": 0}).to_list(100)
+    existing_names = {c["name"]: c["id"] for c in existing_cats}
     for c in categories_data:
-        cat = Category(**c)
-        await db.categories.insert_one(cat.dict())
-        cat_ids[c["name"]] = cat.id
+        if c["name"] in existing_names:
+            cat_ids[c["name"]] = existing_names[c["name"]]
+        else:
+            cat = Category(**c)
+            await db.categories.insert_one(cat.dict())
+            cat_ids[c["name"]] = cat.id
 
     products_data = [
-        {"name": "Banana Prata (kg)", "price": 5.99, "category": "Hortifruti", "stock": 50, "image": "https://images.unsplash.com/photo-1603833665858-e61d17a86224?w=400", "description": "Banana prata fresquinha, direto do produtor."},
+        # Hortifruti (10)
+        {"name": "Banana Prata (kg)", "price": 5.99, "category": "Hortifruti", "stock": 50, "image": "https://images.unsplash.com/photo-1603833665858-e61d17a86224?w=400", "description": "Banana prata fresquinha."},
         {"name": "Tomate Italiano (kg)", "price": 7.49, "category": "Hortifruti", "stock": 40, "image": "https://images.unsplash.com/photo-1546470427-e26264be0b0d?w=400", "description": "Tomate italiano selecionado."},
         {"name": "Alface Crespa", "price": 3.50, "category": "Hortifruti", "stock": 30, "image": "https://images.unsplash.com/photo-1622205313162-be1d5712a43f?w=400", "description": "Alface crespa fresca."},
-        {"name": "Pão Francês (kg)", "price": 14.90, "category": "Padaria", "stock": 25, "image": "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400", "description": "Pão francês quentinho, feito na hora."},
+        {"name": "Maçã Gala (kg)", "price": 8.90, "category": "Hortifruti", "stock": 45, "image": "https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?w=400", "description": "Maçã gala doce e crocante."},
+        {"name": "Cenoura (kg)", "price": 4.49, "category": "Hortifruti", "stock": 35, "image": "https://images.unsplash.com/photo-1582515073490-39981397c445?w=400", "description": "Cenoura nacional."},
+        {"name": "Batata Inglesa (kg)", "price": 6.99, "category": "Hortifruti", "stock": 60, "image": "https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=400", "description": "Batata lavada tipo especial."},
+        {"name": "Cebola (kg)", "price": 5.49, "category": "Hortifruti", "stock": 40, "image": "https://images.unsplash.com/photo-1620574387735-3624d75b2dbc?w=400", "description": "Cebola branca selecionada."},
+        {"name": "Laranja Pera (kg)", "price": 4.99, "category": "Hortifruti", "stock": 50, "image": "https://images.unsplash.com/photo-1557800636-894a64c1696f?w=400", "description": "Laranja pera rio para suco."},
+        {"name": "Mamão Papaya", "price": 6.49, "category": "Hortifruti", "stock": 25, "image": "https://images.unsplash.com/photo-1623073284788-0d846f75e329?w=400", "description": "Mamão papaya maduro."},
+        {"name": "Abacaxi Pérola", "price": 7.90, "category": "Hortifruti", "stock": 20, "image": "https://images.unsplash.com/photo-1589820296156-2454bb8a6ad1?w=400", "description": "Abacaxi pérola doce."},
+
+        # Padaria (6)
+        {"name": "Pão Francês (kg)", "price": 14.90, "category": "Padaria", "stock": 25, "image": "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400", "description": "Pão francês quentinho."},
         {"name": "Pão de Forma Integral", "price": 8.99, "category": "Padaria", "stock": 20, "image": "https://images.unsplash.com/photo-1586444248902-2f64eddc13df?w=400", "description": "Pão de forma integral 500g."},
-        {"name": "Coca-Cola 2L", "price": 9.99, "category": "Bebidas", "stock": 60, "image": "https://images.unsplash.com/photo-1554866585-cd94860890b7?w=400", "description": "Refrigerante Coca-Cola 2 litros."},
+        {"name": "Bolo de Laranja", "price": 18.50, "category": "Padaria", "stock": 12, "image": "https://images.unsplash.com/photo-1519869325930-281384150729?w=400", "description": "Bolo caseiro de laranja."},
+        {"name": "Croissant", "price": 5.90, "category": "Padaria", "stock": 30, "image": "https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=400", "description": "Croissant amanteigado."},
+        {"name": "Pão de Queijo (500g)", "price": 12.90, "category": "Padaria", "stock": 40, "image": "https://images.unsplash.com/photo-1586444248890-2d0c5b6e8b3a?w=400", "description": "Pão de queijo mineiro."},
+        {"name": "Rosca Doce", "price": 9.90, "category": "Padaria", "stock": 15, "image": "https://images.unsplash.com/photo-1600189261867-30e5ffe7b8da?w=400", "description": "Rosca doce com coco."},
+
+        # Bebidas (7)
+        {"name": "Coca-Cola 2L", "price": 9.99, "category": "Bebidas", "stock": 60, "image": "https://images.unsplash.com/photo-1554866585-cd94860890b7?w=400", "description": "Refrigerante Coca-Cola 2L."},
         {"name": "Suco de Laranja 1L", "price": 7.90, "category": "Bebidas", "stock": 35, "image": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400", "description": "Suco de laranja natural."},
+        {"name": "Água Mineral 1,5L", "price": 3.49, "category": "Bebidas", "stock": 120, "image": "https://images.unsplash.com/photo-1550505095-81378a674395?w=400", "description": "Água mineral sem gás."},
+        {"name": "Cerveja Heineken Lata", "price": 5.99, "category": "Bebidas", "stock": 80, "image": "https://images.unsplash.com/photo-1608270586620-248524c67de9?w=400", "description": "Cerveja Heineken 350ml."},
+        {"name": "Guaraná Antarctica 2L", "price": 8.49, "category": "Bebidas", "stock": 50, "image": "https://images.unsplash.com/photo-1624552184280-9e9631bbeee9?w=400", "description": "Guaraná Antarctica 2L."},
+        {"name": "Café Pilão 500g", "price": 18.90, "category": "Bebidas", "stock": 40, "image": "https://images.unsplash.com/photo-1511920170033-f8396924c348?w=400", "description": "Café torrado e moído."},
+        {"name": "Chá Mate Leão", "price": 4.49, "category": "Bebidas", "stock": 30, "image": "https://images.unsplash.com/photo-1597481499750-3e6b22637e12?w=400", "description": "Chá mate natural 1,5L."},
+
+        # Laticínios (6)
         {"name": "Leite Integral 1L", "price": 5.49, "category": "Laticínios", "stock": 80, "image": "https://images.unsplash.com/photo-1550583724-b2692b85b150?w=400", "description": "Leite integral UHT."},
         {"name": "Queijo Mussarela (kg)", "price": 42.90, "category": "Laticínios", "stock": 15, "image": "https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?w=400", "description": "Queijo mussarela fatiado."},
+        {"name": "Iogurte Natural 170g", "price": 3.99, "category": "Laticínios", "stock": 50, "image": "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=400", "description": "Iogurte natural integral."},
+        {"name": "Manteiga 200g", "price": 14.90, "category": "Laticínios", "stock": 25, "image": "https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?w=400", "description": "Manteiga com sal."},
+        {"name": "Queijo Prato (kg)", "price": 38.90, "category": "Laticínios", "stock": 18, "image": "https://images.unsplash.com/photo-1452195100486-9cc805987862?w=400", "description": "Queijo prato fatiado."},
+        {"name": "Requeijão Cremoso 220g", "price": 8.49, "category": "Laticínios", "stock": 40, "image": "https://images.unsplash.com/photo-1628088062854-d1870b4553da?w=400", "description": "Requeijão cremoso tradicional."},
+
+        # Carnes (6)
         {"name": "Picanha (kg)", "price": 89.90, "category": "Carnes", "stock": 10, "image": "https://images.unsplash.com/photo-1558030006-450675393462?w=400", "description": "Picanha bovina maturada."},
         {"name": "Frango Inteiro (kg)", "price": 12.90, "category": "Carnes", "stock": 25, "image": "https://images.unsplash.com/photo-1587593810167-a84920ea0781?w=400", "description": "Frango caipira fresco."},
+        {"name": "Linguiça Toscana (kg)", "price": 28.90, "category": "Carnes", "stock": 20, "image": "https://images.unsplash.com/photo-1601564921647-b446839a013f?w=400", "description": "Linguiça toscana artesanal."},
+        {"name": "Costela Suína (kg)", "price": 24.90, "category": "Carnes", "stock": 15, "image": "https://images.unsplash.com/photo-1544025162-d76694265947?w=400", "description": "Costela suína para churrasco."},
+        {"name": "Filé Mignon (kg)", "price": 79.90, "category": "Carnes", "stock": 8, "image": "https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?w=400", "description": "Filé mignon maturado."},
+        {"name": "Peito de Frango (kg)", "price": 18.90, "category": "Carnes", "stock": 30, "image": "https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=400", "description": "Peito de frango sem osso."},
+
+        # Limpeza (5)
         {"name": "Detergente Ypê 500ml", "price": 2.99, "category": "Limpeza", "stock": 100, "image": "https://images.unsplash.com/photo-1585338447937-7082f8fc763d?w=400", "description": "Detergente neutro."},
+        {"name": "Sabão em Pó Omo 1kg", "price": 19.90, "category": "Limpeza", "stock": 40, "image": "https://images.unsplash.com/photo-1582735689369-4fe89db7114c?w=400", "description": "Sabão em pó multi-ação."},
+        {"name": "Amaciante Comfort 1L", "price": 12.90, "category": "Limpeza", "stock": 35, "image": "https://images.unsplash.com/photo-1563453392212-326f5e854473?w=400", "description": "Amaciante concentrado."},
+        {"name": "Álcool 70% 1L", "price": 8.49, "category": "Limpeza", "stock": 60, "image": "https://images.unsplash.com/photo-1584483720412-ce931f4aefa8?w=400", "description": "Álcool 70% para higienização."},
+        {"name": "Papel Higiênico 12un", "price": 24.90, "category": "Limpeza", "stock": 50, "image": "https://images.unsplash.com/photo-1584556812952-905ffd0c611a?w=400", "description": "Papel higiênico folha dupla."},
     ]
     for p in products_data:
+        # idempotent: skip if product with same name exists
+        existing = await db.products.find_one({"name": p["name"]}, {"_id": 0})
+        if existing:
+            continue
         prod = Product(
             name=p["name"],
             description=p["description"],
@@ -364,19 +417,21 @@ async def seed():
         {
             "title": "Ofertas da Semana",
             "subtitle": "Até 30% OFF em hortifruti",
-            "image": "https://images.unsplash.com/photo-1553799262-a37c45961038?w=800",
+            "image": "https://images.unsplash.com/photo-1553799262-a37c45961038?w=1200",
         },
         {
             "title": "Entrega Grátis",
             "subtitle": "Em pedidos acima de R$ 100",
-            "image": "https://images.unsplash.com/photo-1670684684445-a4504dca0bbc?w=800",
+            "image": "https://images.unsplash.com/photo-1670684684445-a4504dca0bbc?w=1200",
         },
     ]
-    for b in banners_data:
-        banner = Banner(**b)
-        await db.banners.insert_one(banner.dict())
+    existing_banner_count = await db.banners.count_documents({})
+    if existing_banner_count == 0:
+        for b in banners_data:
+            banner = Banner(**b)
+            await db.banners.insert_one(banner.dict())
 
-    return {"success": True, "message": "Dados iniciais criados"}
+    return {"success": True, "message": "Seed concluído"}
 
 @api_router.get("/")
 async def root():
@@ -397,12 +452,10 @@ logger = logging.getLogger(__name__)
 
 @app.on_event("startup")
 async def on_startup():
-    # Auto seed on first run
-    count = await db.categories.count_documents({})
-    if count == 0:
-        logger.info("Seeding initial data...")
-        # Directly call seed logic
-        from fastapi import Request
+    # Auto seed / ensure full catalog (idempotent)
+    prod_count = await db.products.count_documents({})
+    if prod_count < 40:
+        logger.info("Seeding catalog up to 40 products...")
         await seed()
 
 @app.on_event("shutdown")

@@ -8,34 +8,39 @@ import {
   Modal,
   TextInput,
   ActivityIndicator,
+  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useApp } from '../../src/store';
 import { api } from '../../src/api';
+import { useResponsive } from '../../src/responsive';
+import DesktopHeader from '../../src/DesktopHeader';
 import { colors, spacing, radius, fontSizes } from '../../src/theme';
 
 export default function ProfileScreen() {
   const router = useRouter();
   const { user, setUser, setIsAdmin, clearCart } = useApp();
+  const { desktop } = useResponsive();
   const [adminModal, setAdminModal] = useState(false);
   const [pwd, setPwd] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const logout = () => {
+  const logout = async () => {
+    const doLogout = async () => {
+      clearCart();
+      await setIsAdmin(false);
+      await setUser(null);
+      router.replace('/auth');
+    };
+    if (Platform.OS === 'web') {
+      if (window.confirm('Deseja realmente sair?')) await doLogout();
+      return;
+    }
     Alert.alert('Sair', 'Deseja realmente sair?', [
       { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Sair',
-        style: 'destructive',
-        onPress: async () => {
-          clearCart();
-          await setIsAdmin(false);
-          await setUser(null);
-          router.replace('/auth');
-        },
-      },
+      { text: 'Sair', style: 'destructive', onPress: doLogout },
     ]);
   };
 
@@ -48,14 +53,20 @@ export default function ProfileScreen() {
       setPwd('');
       router.push('/admin');
     } catch (e: any) {
-      Alert.alert('Erro', e.message || 'Senha incorreta');
+      if (Platform.OS === 'web') {
+        window.alert(e.message || 'Senha incorreta');
+      } else {
+        Alert.alert('Erro', e.message || 'Senha incorreta');
+      }
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']} testID="profile-screen">
+    <SafeAreaView style={styles.container} edges={desktop ? [] : ['top']} testID="profile-screen">
+      {desktop && <DesktopHeader />}
+      <View style={{ maxWidth: 700, width: '100%', alignSelf: 'center', flex: 1 }}>
       <View style={styles.header}>
         <Text style={styles.title}>Perfil</Text>
       </View>
@@ -119,6 +130,7 @@ export default function ProfileScreen() {
           </View>
         </View>
       </Modal>
+      </View>
     </SafeAreaView>
   );
 }

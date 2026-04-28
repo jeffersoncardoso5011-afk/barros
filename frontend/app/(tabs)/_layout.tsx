@@ -2,6 +2,7 @@ import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { View, Text, StyleSheet } from 'react-native';
 import { useApp } from '../../src/store';
+import { useResponsive } from '../../src/responsive';
 import { colors } from '../../src/theme';
 
 function CartIcon({ color, size }: { color: string; size: number }) {
@@ -19,19 +20,23 @@ function CartIcon({ color, size }: { color: string; size: number }) {
 }
 
 export default function TabsLayout() {
+  const { desktop } = useResponsive();
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: '#9CA3AF',
-        tabBarStyle: {
-          backgroundColor: colors.surface,
-          borderTopColor: colors.border,
-          height: 64,
-          paddingBottom: 8,
-          paddingTop: 6,
-        },
+        // Hide bottom tab bar on desktop/web-wide (replaced by DesktopHeader)
+        tabBarStyle: desktop
+          ? { display: 'none' }
+          : {
+              backgroundColor: colors.surface,
+              borderTopColor: colors.border,
+              height: 64,
+              paddingBottom: 8,
+              paddingTop: 6,
+            },
         tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
       }}
     >

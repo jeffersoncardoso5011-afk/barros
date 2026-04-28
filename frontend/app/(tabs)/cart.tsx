@@ -3,96 +3,112 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useApp } from '../../src/store';
+import { useResponsive } from '../../src/responsive';
+import DesktopHeader from '../../src/DesktopHeader';
 import { colors, spacing, radius, fontSizes, formatBRL } from '../../src/theme';
 
 export default function CartScreen() {
   const router = useRouter();
+  const { desktop } = useResponsive();
   const { cart, updateQty, removeFromCart, cartTotal, clearCart } = useApp();
+
+  const Wrap = ({ children }: any) =>
+    desktop ? (
+      <View style={{ maxWidth: 900, width: '100%', alignSelf: 'center', flex: 1 }}>{children}</View>
+    ) : (
+      children
+    );
 
   if (cart.length === 0) {
     return (
-      <SafeAreaView style={styles.container} edges={['top']} testID="cart-screen">
-        <View style={styles.header}>
-          <Text style={styles.title}>Carrinho</Text>
-        </View>
-        <View style={styles.empty}>
-          <Ionicons name="cart-outline" size={80} color={colors.textSecondary} />
-          <Text style={styles.emptyTitle}>Seu carrinho está vazio</Text>
-          <Text style={styles.emptySub}>Adicione produtos para continuar</Text>
-          <TouchableOpacity
-            testID="btn-explore"
-            style={styles.btnPrimary}
-            onPress={() => router.push('/(tabs)')}
-          >
-            <Text style={styles.btnPrimaryText}>Explorar produtos</Text>
-          </TouchableOpacity>
-        </View>
+      <SafeAreaView style={styles.container} edges={desktop ? [] : ['top']} testID="cart-screen">
+        {desktop && <DesktopHeader />}
+        <Wrap>
+          <View style={styles.header}>
+            <Text style={styles.title}>Carrinho</Text>
+          </View>
+          <View style={styles.empty}>
+            <Ionicons name="cart-outline" size={80} color={colors.textSecondary} />
+            <Text style={styles.emptyTitle}>Seu carrinho está vazio</Text>
+            <Text style={styles.emptySub}>Adicione produtos para continuar</Text>
+            <TouchableOpacity
+              testID="btn-explore"
+              style={styles.btnPrimary}
+              onPress={() => router.push('/(tabs)')}
+            >
+              <Text style={styles.btnPrimaryText}>Explorar produtos</Text>
+            </TouchableOpacity>
+          </View>
+        </Wrap>
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']} testID="cart-screen">
-      <View style={styles.header}>
-        <Text style={styles.title}>Carrinho</Text>
-        <TouchableOpacity onPress={clearCart} testID="btn-clear-cart">
-          <Text style={styles.clearText}>Limpar</Text>
-        </TouchableOpacity>
-      </View>
-
-      <FlatList
-        data={cart}
-        keyExtractor={(it) => it.product_id}
-        contentContainerStyle={{ padding: spacing.lg, gap: spacing.sm }}
-        renderItem={({ item }) => (
-          <View style={styles.row} testID={`cart-item-${item.product_id}`}>
-            <Image source={{ uri: item.image || 'https://via.placeholder.com/80' }} style={styles.img} />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.name} numberOfLines={2}>{item.name}</Text>
-              <Text style={styles.price}>{formatBRL(item.price)}</Text>
-              <View style={styles.qtyWrap}>
-                <TouchableOpacity
-                  testID={`btn-dec-${item.product_id}`}
-                  style={styles.qtyBtn}
-                  onPress={() => updateQty(item.product_id, item.quantity - 1)}
-                >
-                  <Ionicons name="remove" size={18} color={colors.primary} />
-                </TouchableOpacity>
-                <Text style={styles.qty}>{item.quantity}</Text>
-                <TouchableOpacity
-                  testID={`btn-inc-${item.product_id}`}
-                  style={styles.qtyBtn}
-                  onPress={() => updateQty(item.product_id, item.quantity + 1)}
-                >
-                  <Ionicons name="add" size={18} color={colors.primary} />
-                </TouchableOpacity>
-              </View>
-            </View>
-            <TouchableOpacity
-              testID={`btn-remove-${item.product_id}`}
-              onPress={() => removeFromCart(item.product_id)}
-              style={styles.removeBtn}
-            >
-              <Ionicons name="trash-outline" size={20} color={colors.error} />
-            </TouchableOpacity>
-          </View>
-        )}
-      />
-
-      <View style={styles.footer}>
-        <View style={styles.totalRow}>
-          <Text style={styles.totalLabel}>Total</Text>
-          <Text style={styles.totalVal} testID="cart-total">{formatBRL(cartTotal)}</Text>
+    <SafeAreaView style={styles.container} edges={desktop ? [] : ['top']} testID="cart-screen">
+      {desktop && <DesktopHeader />}
+      <Wrap>
+        <View style={styles.header}>
+          <Text style={styles.title}>Carrinho</Text>
+          <TouchableOpacity onPress={clearCart} testID="btn-clear-cart">
+            <Text style={styles.clearText}>Limpar</Text>
+          </TouchableOpacity>
         </View>
-        <TouchableOpacity
-          testID="btn-checkout"
-          style={styles.btnPrimary}
-          onPress={() => router.push('/checkout')}
-          activeOpacity={0.85}
-        >
-          <Text style={styles.btnPrimaryText}>Finalizar Pedido</Text>
-        </TouchableOpacity>
-      </View>
+
+        <FlatList
+          data={cart}
+          keyExtractor={(it) => it.product_id}
+          contentContainerStyle={{ padding: spacing.lg, gap: spacing.sm }}
+          renderItem={({ item }) => (
+            <View style={styles.row} testID={`cart-item-${item.product_id}`}>
+              <Image source={{ uri: item.image || 'https://via.placeholder.com/80' }} style={styles.img} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.name} numberOfLines={2}>{item.name}</Text>
+                <Text style={styles.price}>{formatBRL(item.price)}</Text>
+                <View style={styles.qtyWrap}>
+                  <TouchableOpacity
+                    testID={`btn-dec-${item.product_id}`}
+                    style={styles.qtyBtn}
+                    onPress={() => updateQty(item.product_id, item.quantity - 1)}
+                  >
+                    <Ionicons name="remove" size={18} color={colors.primary} />
+                  </TouchableOpacity>
+                  <Text style={styles.qty}>{item.quantity}</Text>
+                  <TouchableOpacity
+                    testID={`btn-inc-${item.product_id}`}
+                    style={styles.qtyBtn}
+                    onPress={() => updateQty(item.product_id, item.quantity + 1)}
+                  >
+                    <Ionicons name="add" size={18} color={colors.primary} />
+                  </TouchableOpacity>
+                </View>
+              </View>
+              <TouchableOpacity
+                testID={`btn-remove-${item.product_id}`}
+                onPress={() => removeFromCart(item.product_id)}
+                style={styles.removeBtn}
+              >
+                <Ionicons name="trash-outline" size={20} color={colors.error} />
+              </TouchableOpacity>
+            </View>
+          )}
+        />
+
+        <View style={styles.footer}>
+          <View style={styles.totalRow}>
+            <Text style={styles.totalLabel}>Total</Text>
+            <Text style={styles.totalVal} testID="cart-total">{formatBRL(cartTotal)}</Text>
+          </View>
+          <TouchableOpacity
+            testID="btn-checkout"
+            style={styles.btnPrimary}
+            onPress={() => router.push('/checkout')}
+            activeOpacity={0.85}
+          >
+            <Text style={styles.btnPrimaryText}>Finalizar Pedido</Text>
+          </TouchableOpacity>
+        </View>
+      </Wrap>
     </SafeAreaView>
   );
 }

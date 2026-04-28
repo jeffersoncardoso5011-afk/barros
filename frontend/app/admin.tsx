@@ -11,12 +11,14 @@ import {
   Modal,
   Image,
   ActivityIndicator,
+  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { api } from '../src/api';
 import { useApp } from '../src/store';
+import { useResponsive } from '../src/responsive';
 import { colors, spacing, radius, fontSizes, formatBRL } from '../src/theme';
 
 type Tab = 'orders' | 'products' | 'categories' | 'customers' | 'banners';
@@ -35,6 +37,7 @@ const STATUS_LABEL: Record<string, string> = {
 export default function AdminScreen() {
   const router = useRouter();
   const { isAdmin, setIsAdmin } = useApp();
+  const { desktop } = useResponsive();
   const [tab, setTab] = useState<Tab>('orders');
   const [stats, setStats] = useState<any>(null);
 
@@ -61,6 +64,78 @@ export default function AdminScreen() {
     router.replace('/(tabs)/profile');
   };
 
+  const TABS = [
+    { k: 'orders', l: 'Pedidos', i: 'receipt-outline' },
+    { k: 'products', l: 'Produtos', i: 'cube-outline' },
+    { k: 'categories', l: 'Categorias', i: 'pricetags-outline' },
+    { k: 'banners', l: 'Banners', i: 'image-outline' },
+    { k: 'customers', l: 'Clientes', i: 'people-outline' },
+  ];
+
+  if (desktop) {
+    return (
+      <SafeAreaView style={styles.container} edges={[]} testID="admin-screen">
+        <View style={{ flexDirection: 'row', flex: 1 }}>
+          {/* Sidebar */}
+          <View style={styles.sidebar}>
+            <View style={styles.sidebarBrand}>
+              <View style={styles.sidebarLogo}>
+                <Ionicons name="shield-checkmark" size={22} color={colors.surface} />
+              </View>
+              <Text style={styles.sidebarTitle}>Admin</Text>
+            </View>
+            {TABS.map((t: any) => (
+              <TouchableOpacity
+                key={t.k}
+                testID={`admin-tab-${t.k}`}
+                style={[styles.sideItem, tab === t.k && styles.sideItemActive]}
+                onPress={() => setTab(t.k as Tab)}
+              >
+                <Ionicons
+                  name={t.i as any}
+                  size={20}
+                  color={tab === t.k ? colors.primary : colors.textSecondary}
+                />
+                <Text style={[styles.sideItemText, tab === t.k && { color: colors.primary }]}>
+                  {t.l}
+                </Text>
+              </TouchableOpacity>
+            ))}
+            <View style={{ flex: 1 }} />
+            <TouchableOpacity style={styles.sideExit} onPress={exitAdmin} testID="btn-admin-exit">
+              <Ionicons name="log-out-outline" size={20} color={colors.error} />
+              <Text style={{ color: colors.error, fontWeight: '600' }}>Sair do Admin</Text>
+            </TouchableOpacity>
+          </View>
+          {/* Main */}
+          <View style={{ flex: 1 }}>
+            <View style={styles.header}>
+              <Text style={styles.title}>
+                {TABS.find((t) => t.k === tab)?.l || 'Painel'}
+              </Text>
+            </View>
+            {stats && (
+              <View style={styles.statsGrid}>
+                <StatCard label="Pedidos" value={String(stats.total_orders)} icon="receipt" />
+                <StatCard label="Pendentes" value={String(stats.pending_orders)} icon="time" color={colors.warning} />
+                <StatCard label="Produtos" value={String(stats.total_products)} icon="cube" />
+                <StatCard label="Clientes" value={String(stats.total_users)} icon="people" />
+                <StatCard label="Faturado" value={formatBRL(stats.revenue)} icon="cash" color={colors.success} />
+              </View>
+            )}
+            <View style={{ flex: 1 }}>
+              {tab === 'orders' && <OrdersAdmin />}
+              {tab === 'products' && <ProductsAdmin />}
+              {tab === 'categories' && <CategoriesAdmin />}
+              {tab === 'banners' && <BannersAdmin />}
+              {tab === 'customers' && <CustomersAdmin />}
+            </View>
+          </View>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={styles.container} edges={['top']} testID="admin-screen">
       <View style={styles.header}>
@@ -68,7 +143,7 @@ export default function AdminScreen() {
           <Ionicons name="arrow-back" size={24} color={colors.textPrimary} />
         </TouchableOpacity>
         <Text style={styles.title}>Painel Admin</Text>
-        <TouchableOpacity onPress={exitAdmin} testID="btn-admin-exit">
+        <TouchableOpacity onPress={exitAdmin} testID="btn-admin-exit-mobile">
           <Ionicons name="log-out-outline" size={24} color={colors.error} />
         </TouchableOpacity>
       </View>
@@ -84,13 +159,7 @@ export default function AdminScreen() {
       )}
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs}>
-        {[
-          { k: 'orders', l: 'Pedidos', i: 'receipt-outline' },
-          { k: 'products', l: 'Produtos', i: 'cube-outline' },
-          { k: 'categories', l: 'Categorias', i: 'pricetags-outline' },
-          { k: 'banners', l: 'Banners', i: 'image-outline' },
-          { k: 'customers', l: 'Clientes', i: 'people-outline' },
-        ].map((t: any) => (
+        {TABS.map((t: any) => (
           <TouchableOpacity
             key={t.k}
             testID={`admin-tab-${t.k}`}
@@ -446,6 +515,36 @@ function Input({ label, value, onChange, ...rest }: any) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
+  sidebar: {
+    width: 240,
+    backgroundColor: colors.surface,
+    paddingVertical: spacing.lg,
+    paddingHorizontal: spacing.sm,
+    gap: 4,
+    borderRightWidth: 1,
+    borderRightColor: colors.border,
+  },
+  sidebarBrand: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.md, paddingBottom: spacing.lg },
+  sidebarLogo: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  sidebarTitle: { fontSize: fontSizes.h3, fontWeight: '700', color: colors.textPrimary },
+  sideItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 12,
+    borderRadius: radius.sm,
+  },
+  sideItemActive: { backgroundColor: '#E8F3F0' },
+  sideItemText: { fontSize: fontSizes.body, color: colors.textSecondary, fontWeight: '600' },
+  sideExit: {
+    flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
+    paddingHorizontal: spacing.md, paddingVertical: 12,
+    borderTopWidth: 1, borderTopColor: colors.border, marginTop: spacing.md,
+  },
+  statsGrid: {
+    flexDirection: 'row', gap: spacing.md, padding: spacing.lg, flexWrap: 'wrap',
+  },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -459,8 +558,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     padding: spacing.md,
     borderRadius: radius.md,
-    minWidth: 110,
+    minWidth: 140,
     borderLeftWidth: 4,
+    flex: 1,
   },
   statValue: { fontSize: fontSizes.h3, fontWeight: '700', color: colors.textPrimary, marginTop: 4 },
   statLabel: { fontSize: fontSizes.micro, color: colors.textSecondary },
@@ -507,7 +607,7 @@ const styles = StyleSheet.create({
   },
   addFabTxt: { color: colors.surface, fontWeight: '700' },
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', padding: spacing.md, justifyContent: 'center' },
-  modalCard: { backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.lg, maxHeight: '85%' },
+  modalCard: { backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.lg, maxHeight: '85%', maxWidth: 600, width: '100%', alignSelf: 'center' },
   modalTitle: { fontSize: fontSizes.h3, fontWeight: '700', marginBottom: spacing.sm },
   label: { color: colors.textSecondary, fontSize: fontSizes.small, marginTop: spacing.xs },
   inputBox: {

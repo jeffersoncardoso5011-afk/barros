@@ -16,14 +16,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { api } from '../../src/api';
 import { useApp } from '../../src/store';
+import { useResponsive } from '../../src/responsive';
+import DesktopHeader from '../../src/DesktopHeader';
 import { colors, spacing, radius, fontSizes, formatBRL } from '../../src/theme';
-
-const { width: SCREEN_W } = Dimensions.get('window');
-const BANNER_W = SCREEN_W - spacing.lg * 2;
 
 export default function HomeScreen() {
   const router = useRouter();
   const { user, addToCart } = useApp();
+  const { desktop, tablet, gridCols, width } = useResponsive();
   const [banners, setBanners] = useState<any[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
   const [products, setProducts] = useState<any[]>([]);
@@ -41,25 +41,20 @@ export default function HomeScreen() {
       setBanners(b);
       setCategories(c);
       setProducts(p);
-    } catch (e) {
-      // ignore
-    }
+    } catch {}
   }, [selectedCat, search]);
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  useEffect(() => { load(); }, [load]);
 
-  const onRefresh = async () => {
-    setRefreshing(true);
-    await load();
-    setRefreshing(false);
-  };
+  const onRefresh = async () => { setRefreshing(true); await load(); setRefreshing(false); };
+
+  const pad = desktop ? spacing.xl : spacing.lg;
+  const bannerW = desktop ? 560 : width - pad * 2;
 
   const renderProduct = ({ item }: { item: any }) => (
     <TouchableOpacity
       testID={`product-card-${item.id}`}
-      style={styles.card}
+      style={[styles.card, { flex: 1 / gridCols, margin: spacing.xs }]}
       onPress={() => router.push(`/product/${item.id}`)}
       activeOpacity={0.85}
     >
@@ -74,10 +69,7 @@ export default function HomeScreen() {
             onPress={(e) => {
               e.stopPropagation();
               addToCart({
-                product_id: item.id,
-                name: item.name,
-                price: item.price,
-                image: item.image,
+                product_id: item.id, name: item.name, price: item.price, image: item.image,
               });
             }}
           >
@@ -88,50 +80,68 @@ export default function HomeScreen() {
     </TouchableOpacity>
   );
 
-  return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.greeting}>Olá, {user?.name?.split(' ')[0] || 'cliente'} 👋</Text>
-          <Text style={styles.headerSub}>O que vai levar hoje?</Text>
-        </View>
-        <TouchableOpacity onPress={() => router.push('/(tabs)/cart')} style={styles.iconBtn} testID="btn-header-cart">
-          <Ionicons name="cart-outline" size={24} color={colors.textPrimary} />
-        </TouchableOpacity>
-      </View>
+  const contentWrap = (node: any) =>
+    desktop ? (
+      <View style={{ maxWidth: 1280, width: '100%', alignSelf: 'center' }}>{node}</View>
+    ) : node;
 
-      <View style={styles.searchWrap}>
-        <Ionicons name="search" size={20} color={colors.textSecondary} />
-        <TextInput
-          testID="input-search"
-          style={styles.searchInput}
-          placeholder="Buscar produtos..."
-          placeholderTextColor={colors.textSecondary}
-          value={search}
-          onChangeText={setSearch}
-        />
-      </View>
+  return (
+    <SafeAreaView style={styles.container} edges={desktop ? [] : ['top']}>
+      {desktop && <DesktopHeader />}
+      {!desktop && (
+        <View style={styles.header}>
+          <View>
+            <Text style={styles.greeting}>Olá, {user?.name?.split(' ')[0] || 'cliente'} 👋</Text>
+            <Text style={styles.headerSub}>O que vai levar hoje?</Text>
+          </View>
+          <TouchableOpacity onPress={() => router.push('/(tabs)/cart')} style={styles.iconBtn} testID="btn-header-cart">
+            <Ionicons name="cart-outline" size={24} color={colors.textPrimary} />
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {contentWrap(
+        <View style={{ paddingHorizontal: pad, paddingTop: desktop ? spacing.lg : 0, marginBottom: spacing.md }}>
+          <View style={styles.searchWrap}>
+            <Ionicons name="search" size={20} color={colors.textSecondary} />
+            <TextInput
+              testID="input-search"
+              style={styles.searchInput}
+              placeholder="Buscar produtos..."
+              placeholderTextColor={colors.textSecondary}
+              value={search}
+              onChangeText={setSearch}
+            />
+          </View>
+        </View>
+      )}
 
       <FlatList
+        key={`cols-${gridCols}`}
         data={products}
         renderItem={renderProduct}
         keyExtractor={(it) => it.id}
-        numColumns={2}
-        columnWrapperStyle={{ gap: spacing.md, paddingHorizontal: spacing.lg }}
-        contentContainerStyle={{ paddingBottom: spacing.xl, gap: spacing.md }}
+        numColumns={gridCols}
+        contentContainerStyle={{
+          paddingBottom: spacing.xl,
+          paddingHorizontal: pad - spacing.xs,
+          alignSelf: 'center',
+          width: '100%',
+          maxWidth: desktop ? 1280 : undefined,
+        }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
         ListHeaderComponent={
           <View>
             {banners.length > 0 && (
               <ScrollView
                 horizontal
-                pagingEnabled
+                pagingEnabled={!desktop}
                 showsHorizontalScrollIndicator={false}
-                contentContainerStyle={{ paddingHorizontal: spacing.lg, gap: spacing.md }}
-                style={{ marginBottom: spacing.md }}
+                contentContainerStyle={{ gap: spacing.md, paddingHorizontal: spacing.xs }}
+                style={{ marginBottom: spacing.md, marginTop: spacing.xs }}
               >
                 {banners.map((b) => (
-                  <View key={b.id} style={[styles.banner, { width: BANNER_W }]} testID={`banner-${b.id}`}>
+                  <View key={b.id} style={[styles.banner, { width: bannerW }]} testID={`banner-${b.id}`}>
                     <Image source={{ uri: b.image }} style={styles.bannerImg} />
                     <View style={styles.bannerOverlay} />
                     <View style={styles.bannerContent}>
@@ -146,7 +156,7 @@ export default function HomeScreen() {
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingHorizontal: spacing.lg, gap: spacing.sm, marginBottom: spacing.md }}
+              contentContainerStyle={{ gap: spacing.sm, marginBottom: spacing.md, paddingHorizontal: spacing.xs }}
             >
               <TouchableOpacity
                 testID="chip-all"
@@ -167,7 +177,7 @@ export default function HomeScreen() {
               ))}
             </ScrollView>
 
-            <Text style={styles.sectionTitle}>Produtos</Text>
+            <Text style={styles.sectionTitle}>Produtos ({products.length})</Text>
           </View>
         }
         ListEmptyComponent={
@@ -199,16 +209,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
     backgroundColor: colors.surface,
-    marginHorizontal: spacing.lg,
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
     paddingVertical: 10,
-    marginBottom: spacing.md,
     borderWidth: 1,
     borderColor: colors.border,
   },
-  searchInput: { flex: 1, fontSize: fontSizes.body, color: colors.textPrimary },
-  banner: { height: 160, borderRadius: radius.md, overflow: 'hidden', position: 'relative' },
+  searchInput: { flex: 1, fontSize: fontSizes.body, color: colors.textPrimary, outlineWidth: 0 } as any,
+  banner: { height: 180, borderRadius: radius.md, overflow: 'hidden', position: 'relative' },
   bannerImg: { width: '100%', height: '100%' },
   bannerOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.35)' },
   bannerContent: { position: 'absolute', bottom: spacing.md, left: spacing.md, right: spacing.md },
@@ -227,11 +235,10 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.h3,
     fontWeight: '700',
     color: colors.textPrimary,
-    paddingHorizontal: spacing.lg,
     marginBottom: spacing.sm,
+    paddingHorizontal: spacing.xs,
   },
   card: {
-    flex: 1,
     backgroundColor: colors.surface,
     borderRadius: radius.md,
     overflow: 'hidden',
@@ -252,12 +259,8 @@ const styles = StyleSheet.create({
   },
   cardPrice: { fontSize: fontSizes.body, fontWeight: '700', color: colors.primary },
   addBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
+    width: 32, height: 32, borderRadius: 16,
+    backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center',
   },
   empty: { alignItems: 'center', padding: spacing.xl, gap: spacing.md },
   emptyText: { color: colors.textSecondary, fontSize: fontSizes.body },
