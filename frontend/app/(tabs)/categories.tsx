@@ -1,0 +1,82 @@
+import { useEffect, useState } from 'react';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import { api } from '../../src/api';
+import { colors, spacing, radius, fontSizes } from '../../src/theme';
+
+const iconMap: Record<string, any> = {
+  nutrition: 'nutrition',
+  cafe: 'cafe',
+  wine: 'wine',
+  egg: 'egg',
+  restaurant: 'restaurant',
+  sparkles: 'sparkles',
+};
+
+export default function CategoriesScreen() {
+  const router = useRouter();
+  const [cats, setCats] = useState<any[]>([]);
+
+  useEffect(() => {
+    api.listCategories().then(setCats).catch(() => {});
+  }, []);
+
+  return (
+    <SafeAreaView style={styles.container} edges={['top']} testID="categories-screen">
+      <View style={styles.header}>
+        <Text style={styles.title}>Categorias</Text>
+        <Text style={styles.sub}>Navegue pelos departamentos</Text>
+      </View>
+      <FlatList
+        data={cats}
+        keyExtractor={(it) => it.id}
+        numColumns={2}
+        contentContainerStyle={{ padding: spacing.lg, gap: spacing.md }}
+        columnWrapperStyle={{ gap: spacing.md }}
+        renderItem={({ item }) => (
+          <TouchableOpacity
+            testID={`category-card-${item.id}`}
+            style={styles.card}
+            onPress={() => router.push({ pathname: '/(tabs)', params: { cat: item.id } })}
+            activeOpacity={0.85}
+          >
+            <View style={styles.iconWrap}>
+              <Ionicons name={iconMap[item.icon] || 'pricetag'} size={32} color={colors.primary} />
+            </View>
+            <Text style={styles.name}>{item.name}</Text>
+          </TouchableOpacity>
+        )}
+      />
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.background },
+  header: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.md },
+  title: { fontSize: fontSizes.h1, fontWeight: '700', color: colors.textPrimary },
+  sub: { fontSize: fontSizes.small, color: colors.textSecondary, marginTop: 4 },
+  card: {
+    flex: 1,
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    padding: spacing.lg,
+    alignItems: 'center',
+    gap: spacing.sm,
+    shadowColor: '#000',
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  iconWrap: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: '#E8F3F0',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  name: { fontSize: fontSizes.body, fontWeight: '600', color: colors.textPrimary, textAlign: 'center' },
+});

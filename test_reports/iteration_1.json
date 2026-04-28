@@ -1,0 +1,57 @@
+{
+  "summary": "Comprehensive backend + frontend testing of Mercado MVP. Backend: 22/22 pytest cases PASSED (100%) covering seed data, auth (signup/phone-login/admin), full CRUD for products/categories/banners, orders (create with stock decrement & server-side total computation, list filter by user, status progression, error cases), admin stats and users list. Frontend (Expo web preview, mobile viewport 390x844): signup→home→search→product detail→add-to-cart→cart→checkout flow validated. Banners (2), categories (6), and product cards (12) render correctly. Search filter works (Banana → 1 card). Cart shows item & correct total (R$ 11,98). Checkout screen renders with delivery & payment options. Profile→Admin password modal accepts admin123 and navigates to admin screen with stats, tab bar and Banners tab content rendered correctly. ONE CRITICAL UX BUG: after clicking Confirmar Pedido, app does NOT navigate to /order/{id} on web because Alert.alert button callbacks don't fire on React Native Web — order IS created server-side (visible in Orders tab and admin panel) but UX feels broken.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "app/checkout.tsx submit()",
+        "issue": "After successful order creation, navigation to /order/{order.id} is wrapped inside Alert.alert OK button onPress. On React Native Web, Alert.alert falls back to window.alert which does NOT support button callbacks, so router.replace is never invoked. User stays on checkout screen with empty cart (Total R$ 0,00) after clearCart(). Order is correctly created on backend, but the user gets no confirmation/navigation feedback.",
+        "testID": "btn-confirm-order",
+        "priority": "HIGH"
+      }
+    ],
+    "integration_issues": [
+      {
+        "flow": "Checkout → Order Detail",
+        "issue": "Order detail screen never auto-opens after checkout on web build (see ui_bugs above). Users must manually go to Pedidos tab to see their order.",
+        "affected_testIDs": ["btn-confirm-order", "order-detail"]
+      }
+    ],
+    "design_issues": [
+      {
+        "screen": "global",
+        "issues": [
+          "Console emits warnings: '\"shadow*\" style props are deprecated. Use \"boxShadow\".' and 'props.pointerEvents is deprecated. Use style.pointerEvents'. Cosmetic only — no user impact, but should be cleaned up.",
+          "Expo warning: '@react-native-async-storage/async-storage@3.0.2 - expected version: 2.2.0' — version mismatch may cause runtime issues; recommend aligning."
+        ]
+      }
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_mercado_api.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "FIX (HIGH): In app/checkout.tsx submit(), after `clearCart()` and successful order creation, call `router.replace(\\`/order/${order.id}\\`)` BEFORE/INSTEAD-OF Alert.alert. On web the Alert OK callback is never invoked. Recommended pattern: `clearCart(); router.replace(`/order/${order.id}`); // optionally show a toast/snackbar instead of Alert`.",
+    "Optional: replace Alert.alert with a cross-platform toast (e.g., Platform.OS === 'web' ? window.alert(...) : Alert.alert(...)) or a custom modal so confirmation messages work on every platform.",
+    "Cleanup: migrate deprecated shadow* styles to boxShadow and props.pointerEvents to style.pointerEvents to silence warnings.",
+    "Optional: align @react-native-async-storage/async-storage to expected version 2.2.0 per Expo SDK guidance."
+  ],
+  "critical_code_review_comments": [
+    "server.py: clean MVP, ObjectId properly excluded via `{\"_id\": 0}` projections, no hardcoded creds. Stock decrement is non-atomic (no transaction) — acceptable for MVP but could oversell under concurrency.",
+    "server.py: order total is correctly computed server-side from items (not trusted from client) — verified by test_create_order_decrements_stock_and_computes_total.",
+    "Admin password is hardcoded in server.py (ADMIN_PASSWORD = 'admin123') and there is NO auth on admin/CRUD endpoints (anyone with the URL can call POST/PUT/DELETE on products/categories/banners and PATCH order status). MVP-acceptable but should move to a token-based protection before launch.",
+    "checkout.tsx relies on Alert.alert OK callback for navigation — anti-pattern for RN Web (see HIGH bug)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100% (22/22)", "frontend": "~92% (12/13 flows working; checkout→order-detail navigation broken on web)"},
+  "seed_data_creation": "No additional seed; backend auto-seeds 6 categories + 12 products + 2 banners on startup. Tests created TEST_-prefixed throwaway products/categories/banners and cleaned them up. A test user was created via signup (phone 11999990000 'Teste') and a UI signup user (TEST_UI_User, phone 11<timestamp>).",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Backend is rock-solid; focus retest on the checkout→order-detail navigation fix. Use phone 11999990000 for an existing test user. Admin password admin123 unchanged. Admin tab keys are English: orders, products, categories, banners, customers (NOT Portuguese). All testIDs in /app/frontend/app/**.tsx are well populated. Use viewport 390x844 for mobile testing. Public URL: https://shop-order-manager-2.preview.emergentagent.com",
+  "rca_of_issue": "Bug: Order detail does not open after Confirmar Pedido (web). RCA: app/checkout.tsx line 43-45 wraps `router.replace('/order/${order.id}')` inside `Alert.alert('Pedido confirmado!', ..., [{text:'OK', onPress: () => router.replace(...)}])`. React Native Web's Alert implementation maps to window.alert (or window.confirm) which does NOT honor the buttons[].onPress callbacks — they are silently dropped. The OK click therefore never executes router.replace, leaving the user on the checkout screen with an emptied cart (because clearCart() ran synchronously before the alert). Reproduction: signup→home→add product to cart→Cart→Finalizar→select pickup+pix→Confirmar — observe order is created (visible in Orders tab/admin) but UI stays on checkout. Mitigation: call router.replace BEFORE Alert.alert, or replace Alert.alert with a Platform-aware wrapper / custom toast. Minimal fix: `clearCart(); router.replace(`/order/${order.id}`);` and drop the Alert (or show a non-blocking toast)."
+}
